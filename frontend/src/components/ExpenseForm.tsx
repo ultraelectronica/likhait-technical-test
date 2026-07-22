@@ -22,7 +22,7 @@ export function ExpenseForm({
   submitLabel = "Add Expense",
   categories,
 }: ExpenseFormProps) {
-  const { formData, errors, isSubmitting, handleSubmit } =
+  const { formData, errors, isSubmitting, handleChange, handleSubmit } =
     useExpenseForm({
       initialData,
       onSubmit,
