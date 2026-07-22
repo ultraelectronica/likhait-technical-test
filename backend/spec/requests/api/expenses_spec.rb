@@ -16,12 +16,24 @@ RSpec.describe "Api::Expenses", type: :request do
       expect(json.length).to eq(2)
     end
 
-    it "returns expenses in descending order by created_at" do
+    it "returns expenses in descending order by expense date" do
       get "/api/expenses"
 
       json = JSON.parse(response.body)
       expect(json.first["id"]).to eq(expense2.id)
       expect(json.last["id"]).to eq(expense1.id)
+    end
+
+    it "filters expenses by year and month using expense date" do
+      # expense1 and expense2 are dated today; add one outside the range
+      Expense.create!(description: "Old", amount: 10.00, category: food_category, date: Date.new(2020, 1, 15))
+
+      get "/api/expenses", params: { year: Date.today.year, month: Date.today.month }
+
+      json = JSON.parse(response.body)
+      ids = json.map { |e| e["id"] }
+      expect(ids).to include(expense1.id, expense2.id)
+      expect(ids).not_to include(Expense.find_by(description: "Old").id)
     end
   end
 
@@ -46,7 +58,7 @@ RSpec.describe "Api::Expenses", type: :request do
         expect(response).to have_http_status(:created)
         json = JSON.parse(response.body)
         expect(json["description"]).to eq("Team Lunch")
-        expect(json["amount"]).to eq("150.5")
+        expect(json["amount"]).to eq(150.5)
       end
     end
 
